@@ -1,0 +1,5 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import AdminPanel from "./panel";
+export default async function Admin(){const supabase=await createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");const {data:profile}=await supabase.from("profiles").select("role").eq("id",user.id).single();if(profile?.role!=="admin")redirect("/dashboard");const {data:opps}=await supabase.from("opportunities").select("*").order("created_at",{ascending:false});const {data:vendors}=await supabase.from("profiles").select("*").order("created_at",{ascending:false});return <main><header className="topbar"><div className="brand"><span className="brandmark">▥</span>COUNTY PROCUREMENT PORTAL · ADMIN</div><nav className="navlinks"><Link href="/dashboard">Vendor view</Link><Link href="/admin">Admin</Link></nav></header><div className="shell"><h1>Administration</h1><p className="muted">Manage procurement notices and vendor access.</p><AdminPanel opportunities={opps||[]} vendors={vendors||[]}/></div></main>}

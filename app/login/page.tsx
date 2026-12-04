@@ -1,0 +1,11 @@
+ "use client";
+import { useState } from "react";
+import Link from "next/link";
+import { createClient } from "@/lib/supabase/client";
+import { useRouter, useSearchParams } from "next/navigation";
+export default function Login(){
+ const [email,setEmail]=useState(""); const [password,setPassword]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+ const router=useRouter(); const params=useSearchParams();
+ async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError("");const supabase=createClient();const {error}=await supabase.auth.signInWithPassword({email,password});setBusy(false);if(error){setError(error.message);return;}router.push(params.get("next")||"/dashboard");router.refresh();}
+ return <main className="authwrap"><section className="authcard"><div className="brand" style={{color:"#102b49"}}><span className="brandmark"><img src="/la-county-seal.webp" alt="Los Angeles County seal" style={{width:38,height:38,objectFit:"contain"}} /></span><span>COUNTY PROCUREMENT<br/><small style={{fontSize:10,letterSpacing:2,color:"#60758a"}}>PORTAL</small></span></div><h1 style={{marginTop:28}}>Vendor sign in</h1><p className="muted small">Sign in to access county procurement opportunities.</p><form onSubmit={submit}><div className="field"><label>Email address</label><input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@company.com"/></div><div className="field"><label>Password</label><input type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Your password"/></div>{error&&<p style={{color:"#a83232",fontSize:13}}>{error}</p>}<button className="btn" style={{width:"100%",marginTop:8}} disabled={busy}>{busy?"Signing in…":"Sign in securely"}</button></form><p className="small muted" style={{marginTop:22}}>New vendor? <Link href="/register" style={{color:"#1f5f91",fontWeight:700}}>Create an account</Link></p><p className="small muted">Access is restricted to registered and approved portal users.</p></section></main>;
+}
